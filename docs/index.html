@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hermes · Local chat</title>
+<meta name="description" content="Chat and share files on the same Wi-Fi network with Hermes for browser, Android and Linux.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="ui.css"><script defer src="join.js"></script>
+</head><body class="home">
+<header><a class="brand" href="./"><img src="mark.png" alt=""><img src="type.png" alt="Hermes"></a><a href="https://github.com/Cigarfeine/HERMES_TCP">Source code ↗</a></header>
+<main class="landing">
+<section class="lead">
+<div class="eyebrow">LOCAL NETWORK CHAT</div>
+<h1>One hotspot.<br>One <span>conversation.</span></h1>
+<p>Chat and share files with people on the same Wi-Fi. A laptop hosts the room. Everyone else can join from a browser.</p>
+<form id="launch">
+<label for="host">Laptop IP address</label>
+<div class="pair"><input id="host" required placeholder="192.168.43.125" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="60"><button>Join in browser <b>→</b></button></div>
+<div role="alert" id="problem"></div>
+</form>
+<details><summary>Where do I find the address?</summary><p>Start Hermes on the laptop, sign in and choose <strong>Show QR</strong>. Enter the address under the code here. When offline, open the full <strong>http://</strong> link displayed there directly in your browser. Only join a trusted network. Messages are unencrypted.</p></details>
+</section>
+<section class="downloads" id="downloads">
+<h2>Get Hermes</h2>
+<div class="links">
+<a href="https://github.com/Cigarfeine/HERMES_TCP/releases/download/v1.1.0/Hermes-linux-x86_64.tar.gz"><span>Host on Linux<small>64-bit x86 · Desktop app</small></span><b>↓</b></a>
+<a href="https://github.com/Cigarfeine/HERMES_TCP/releases/download/v1.1.0/Hermes.apk"><span>Join on Android<small>Android 7+ · Demo APK</small></span><b>↓</b></a>
+</div>
+<p>Using another desktop OS? <a href="https://github.com/Cigarfeine/HERMES_TCP#run-from-source">Run from Python source ↗</a></p>
+</section>
+</main>
+<footer>Hermes TCP <span>Use trusted Wi-Fi only · Unencrypted chat</span></footer>
+</body></html>

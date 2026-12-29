@@ -1,0 +1,21 @@
+# Local notes, IDE state and build artifacts
+/HANDOFF.md
+*.apk
+*.aab
+*.iml
+*.log
+*.jks
+*.keystore
+.env*
+.venv/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.dart_tool/
+.flutter-plugins*
+.gradle/
+.kotlin/
+build/
+local.properties
+.DS_Store

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Hermes · Wi-Fi room</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/ui.css"><script defer src="/chat.js"></script></head>
+<body class="room">
+<main id="lobby">
+<div class="brand"><img src="/mark.png" alt=""><img src="/type.png" alt="Hermes"></div>
+<h1>Join local chat</h1>
+<p id="address"></p>
+<form id="login"><label for="name">Display name</label><input required id="name" maxlength="64" placeholder="Your name" autocomplete="off" autofocus><button id="join">Join chat →</button></form>
+<p role="alert" id="error"></p><small>Trusted Wi-Fi only. Messages and files are unencrypted.</small>
+</main>
+<main id="room" hidden>
+<div class="bar"><img src="/mark.png" alt="Hermes"><select id="target" aria-label="Conversation"></select><span id="online"></span><button class="minor" id="leave">Leave</button></div>
+<div id="thread" role="log" aria-label="Messages"></div>
+<div id="status" role="status"></div>
+<form id="composer">
+<input type="file" id="file" hidden><button type="button" id="choose" title="Attach file up to 10 MiB" aria-label="Attach file" class="minor">+</button>
+<input aria-label="Message" id="message" maxlength="4096" autocomplete="off" placeholder="Type a message"><button id="send">Send</button>
+</form>
+</main></body></html>

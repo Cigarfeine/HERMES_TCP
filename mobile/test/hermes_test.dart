@@ -24,6 +24,13 @@ void main() {
       '10.0.0.1',
     ]) {
       expect(inviteHost('hermes://join/$host:8890'), host);
+      expect(inviteHost('http://$host:8890/'), host);
+      final parsed = parseInvite('http://$host:8890/?t=A7F3C2');
+      expect(parsed?.host, host);
+      expect(parsed?.token, 'A7F3C2');
+      final legacyToken = parseInvite('hermes://join/$host:8890?t=ROOM_1');
+      expect(legacyToken?.host, host);
+      expect(legacyToken?.token, 'ROOM_1');
     }
     for (final bad in [
       '127.0.0.1',
@@ -35,9 +42,22 @@ void main() {
       '192.168.1.1/path',
     ]) {
       expect(inviteHost('hermes://join/$bad:8890'), isNull);
+      expect(parseInvite('http://$bad:8890/?t=ABC'), isNull);
     }
     expect(inviteHost('hermes://join/192.168.1.2:80'), isNull);
     expect(inviteHost('https://192.168.1.2:8890'), isNull);
+    expect(parseInvite('http://192.168.1.2:8890/extra'), isNull);
+    expect(parseInvite('http://192.168.1.2:8890/?t=bad;tok'), isNull);
+    expect(parseInvite('http://192.168.1.2:8890/?t=' + 'A' * 33), isNull);
+  });
+  test('Ping and pong frame decoding', () async {
+    final parts = Stream.fromIterable([
+      Uint8List.fromList([0, 0, 0, 1, pingType, 0, 0, 0, 1, pongType]),
+    ]);
+    expect(await frames(parts).toList(), [
+      [pingType],
+      [pongType],
+    ]);
   });
   testWidgets('Reject unrelated QR codes and retain manual option', (
     tester,

@@ -3,7 +3,7 @@ import ipaddress
 import io
 import subprocess
 from PIL import Image
-from protocol import PORT
+from protocol import PORT, valid_token
 
 NETWORKS = tuple(ipaddress.ip_network(cidr) for cidr in
                  ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16'))
@@ -15,10 +15,17 @@ def private_host(address):
     except ValueError:
         return False
 
-def qr_image(address):
+def invite_url(address, token=''):
     if not private_host(address):
         raise ValueError('Select the laptop Wi-Fi address first.')
-    text = f'hermes://join/{address}:{PORT}'
+    if token:
+        if not valid_token(token):
+            raise ValueError('Invalid room code.')
+        return f'http://{address}:{PORT}/?t={token}'
+    return f'http://{address}:{PORT}/'
+
+def qr_image(address, token=''):
+    text = invite_url(address, token)
     try:
         import qrcode
     except ImportError:

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 const limit = 10 * 1024 * 1024;
-const textType = 1, fileType = 2, joinType = 3, errorType = 5;
+const textType = 1, fileType = 2, joinType = 3, errorType = 5, pingType = 7, pongType = 8;
 bool validFile(String s) =>
     s.isNotEmpty &&
     s != '.' &&

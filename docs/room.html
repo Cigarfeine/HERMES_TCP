@@ -1,20 +1,246 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>Hermes · Wi-Fi room</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/ui.css"><script defer src="/chat.js"></script></head>
-<body class="room">
-<main id="lobby">
-<div class="brand"><img src="/mark.png" alt=""><img src="/type.png" alt="Hermes"></div>
-<h1>Join local chat</h1>
-<p id="address"></p>
-<form id="login"><label for="name">Display name</label><input required id="name" maxlength="64" placeholder="Your name" autocomplete="off" autofocus><button id="join">Join chat →</button></form>
-<p role="alert" id="error"></p><small>Trusted Wi-Fi only. Messages and files are unencrypted.</small>
-</main>
-<main id="room" hidden>
-<div class="bar"><img src="/mark.png" alt="Hermes"><select id="target" aria-label="Conversation"></select><span id="online"></span><button class="minor" id="leave">Leave</button></div>
-<div id="thread" role="log" aria-label="Messages"></div>
-<div id="status" role="status"></div>
-<form id="composer">
-<input type="file" id="file" hidden><button type="button" id="choose" title="Attach file up to 10 MiB" aria-label="Attach file" class="minor">+</button>
-<input aria-label="Message" id="message" maxlength="4096" autocomplete="off" placeholder="Type a message"><button id="send">Send</button>
-</form>
-</main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Hermes TCP | Local Room</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="stylesheet" href="/ui.css">
+  <script defer src="/chat.js"></script>
+</head>
+<body class="ca-root" data-mode="paper">
+
+  <div id="ascii-curtain" data-ascii-curtain aria-hidden="true">
+    <pre id="ascii-curtain-grid" class="curtain-grid"></pre>
+  </div>
+
+  <main id="lobby" class="surface-pane lobby-grid">
+    <div class="lobby-left">
+      <div class="lobby-topbar">
+        <div class="brand-lockup">
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="16" height="12" viewBox="0 0 120 80" class="mark-svg" aria-hidden="true"><polygon points="6,9 46,16 49,34 71,34 74,16 114,9 104,22 86,25 77,69 65,74 69,46 51,46 55,74 43,69 34,25 16,22"></polygon></svg>
+          </span>
+          <span class="brand-label font-ca-mono" data-odometer>Hermes TCP</span>
+        </div>
+
+        <div class="mode-switch font-ca-mono" role="group" aria-label="Display mode">
+          <div class="mode-slider" aria-hidden="true"></div>
+          <button type="button" data-mode-btn="paper" class="mode-btn" aria-pressed="true">Paper</button>
+          <button type="button" data-mode-btn="charcoal" class="mode-btn" aria-pressed="false">Charcoal</button>
+          <button type="button" data-mode-btn="oled" class="mode-btn" aria-pressed="false">OLED</button>
+        </div>
+      </div>
+
+      <div class="lobby-center">
+        <p id="lobby-eyebrow" class="eyebrow font-ca-mono surface-muted">Local room · Port 8890</p>
+        <h1 class="lobby-title">Join local room.</h1>
+        <p class="lobby-lead surface-muted">
+          Direct Wi-Fi chat hosted on your subnet. Enter a display name to open Group chat and peer threads.
+        </p>
+
+        <form id="login" class="lobby-form" novalidate>
+          <div class="field-group">
+            <label for="name" class="field-label font-ca-mono">Display name</label>
+            <input id="name" type="text" maxlength="64" placeholder="Your name" autocomplete="off" autofocus required class="surface-card field-input font-ca-mono">
+          </div>
+
+          <div class="field-group field-group-spaced">
+            <label for="token" class="field-label font-ca-mono">Room code</label>
+            <input id="token" type="text" maxlength="32" placeholder="Optional · shown on laptop" autocapitalize="characters" autocomplete="off" spellcheck="false" class="surface-card field-input font-ca-mono">
+          </div>
+
+          <p id="error" role="alert" class="lobby-error font-ca-mono"></p>
+
+          <div class="lobby-actions">
+            <button id="join" type="submit" class="ca-split-cta" aria-label="Join chat">
+              <span class="ca-split-pill"><span data-odometer>Join</span></span>
+              <span data-connector aria-hidden="true">
+                <span class="connector-top"></span>
+                <span class="connector-mid"></span>
+                <span class="connector-bot"></span>
+              </span>
+              <span class="ca-split-pill ca-split-pill-end">
+                <span data-odometer>Room</span>
+                <span class="ca-sup-dot" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+        </form>
+
+        <div class="ticket-notches font-ca-mono" aria-label="Host connection ticket">
+          <div class="ticket-main">
+            <p class="ticket-muted ticket-kicker">Host address</p>
+            <p id="ticket-host" class="ticket-host">Local Wi-Fi</p>
+            <p class="ticket-muted ticket-note">Trusted Wi-Fi · Unencrypted</p>
+          </div>
+          <div class="ticket-divider">
+            <div>
+              <p class="ticket-muted ticket-kicker">Port</p>
+              <p id="ticket-port" class="ticket-port">8890</p>
+            </div>
+            <p class="ticket-muted ticket-note">250-msg RAM</p>
+          </div>
+        </div>
+
+        <p id="apk-wrap" class="apk-wrap font-ca-mono" hidden>
+          <a id="apk-link" class="apk-link" href="/update/Hermes.apk">
+            <span class="apk-dot" aria-hidden="true"></span>
+            <span id="apk-link-text">Download Android app (offline)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-14" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path></svg>
+          </a>
+        </p>
+      </div>
+
+      <p id="address" class="lobby-foot surface-muted font-ca-mono">Local Wi-Fi</p>
+    </div>
+
+    <div id="lobby-canvas-pane" class="lobby-canvas-pane" tabindex="0" role="button" aria-label="Interactive Hermes TCP spiral. Press and hold to charge.">
+      <canvas id="lobby-ascii-canvas" class="lobby-canvas"></canvas>
+
+      <div id="spiral-tooltip" class="ca-bezel spiral-tooltip" aria-hidden="true">
+        <div class="ca-bezel-inner tooltip-inner font-ca-mono">
+          <span id="spiral-tooltip-dot" class="status-dot"></span>
+          <span id="spiral-tooltip-text">Click &amp; hold</span>
+        </div>
+      </div>
+
+      <div class="ca-bezel canvas-caption">
+        <div class="ca-bezel-inner caption-inner font-ca-mono">
+          <span id="canvas-host-label" class="truncate">Hermes TCP · Local subnet</span>
+          <span class="caption-status">
+            <span class="status-dot"></span>
+            <span id="canvas-status-label">Port 8890</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="room" class="surface-pane room-shell" hidden aria-label="Chat room">
+    <div class="room-layout">
+      <div id="mobile-drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+      <aside id="room-sidebar" class="sidebar-surface room-sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-brand">
+            <span class="sidebar-mark" aria-hidden="true">
+              <svg width="16" height="12" viewBox="0 0 120 80" class="mark-svg" aria-hidden="true"><polygon points="6,9 46,16 49,34 71,34 74,16 114,9 104,22 86,25 77,69 65,74 69,46 51,46 55,74 43,69 34,25 16,22"></polygon></svg>
+            </span>
+            <div class="sidebar-brand-text">
+              <p class="sidebar-title font-ca-mono">Hermes Room</p>
+              <p id="sidebar-host" class="sidebar-host font-ca-mono">Local Wi-Fi</p>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" type="button" aria-label="Close sidebar" class="sidebar-close-btn">
+            <svg width="18" height="18" class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+
+        <div class="sidebar-search-wrap">
+          <div class="search-box">
+            <svg width="14" height="14" class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+            <input id="peer-search" type="text" placeholder="Search peers" aria-label="Search peers" autocomplete="off" spellcheck="false" class="sidebar-input search-input font-ca-mono">
+            <button id="clear-search-btn" type="button" aria-label="Clear search" class="search-clear" hidden>
+              <svg width="14" height="14" class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="feed-scroll sidebar-scroll">
+          <div id="peer-nav-container" class="peer-nav">
+            <div id="peer-active-indicator" class="peer-indicator" aria-hidden="true"></div>
+
+            <div id="channel-section">
+              <p class="nav-kicker font-ca-mono">Channel</p>
+              <button id="group-thread-btn" type="button" data-thread-id="ALL" class="peer-row font-ca-mono is-active">
+                <span class="truncate">Group chat</span>
+                <span id="group-unread-dot" class="peer-unread-dot" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div id="online-section" class="nav-section" hidden>
+              <p class="nav-kicker font-ca-mono">Online</p>
+              <div id="online-list" class="peer-list"></div>
+            </div>
+
+            <div id="offline-section" class="nav-section" hidden>
+              <p class="nav-kicker font-ca-mono">Offline</p>
+              <div id="offline-list" class="peer-list"></div>
+            </div>
+
+            <div id="peer-empty-state" class="peer-empty font-ca-mono" hidden>
+              <p class="peer-empty-title">No peers match</p>
+              <p id="peer-empty-query" class="peer-empty-query"></p>
+              <button id="empty-clear-filter-btn" type="button" class="peer-empty-btn font-ca-mono" aria-label="Clear search filter">
+                <span data-odometer>Clear</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-foot font-ca-mono">
+          <p class="sidebar-meta">10 MiB max · RAM only</p>
+          <button id="leave" type="button" class="leave-btn font-ca-mono" aria-label="Leave room">
+            <span data-odometer>Leave</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="room-main">
+        <header class="surface-border room-header">
+          <div class="header-left">
+            <button id="open-sidebar-btn" type="button" aria-label="Open peers" class="surface-card header-menu-btn">
+              <svg width="18" height="18" class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+            </button>
+            <div class="header-meta">
+              <h2 id="active-thread-title" class="header-title">Group chat</h2>
+              <p class="header-sub surface-muted font-ca-mono">
+                <span id="online">0 online</span>
+                <span id="me-sep" hidden> · </span>
+                <span id="me-label"></span>
+              </p>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <select id="target" aria-label="Conversation" class="surface-card target-select font-ca-mono"></select>
+            <div class="mode-switch font-ca-mono" role="group" aria-label="Room display mode">
+              <div class="mode-slider" aria-hidden="true"></div>
+              <button type="button" data-mode-btn="paper" class="mode-btn" aria-pressed="true">Paper</button>
+              <button type="button" data-mode-btn="charcoal" class="mode-btn" aria-pressed="false">Charcoal</button>
+              <button type="button" data-mode-btn="oled" class="mode-btn" aria-pressed="false">OLED</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="thread" role="log" aria-label="Messages" class="feed-scroll message-feed"></div>
+
+        <div id="status" role="status" class="room-status font-ca-mono"></div>
+
+        <div class="surface-border composer-bar">
+          <form id="composer" class="composer-form">
+            <input type="file" id="file" hidden>
+            <button type="button" id="choose" title="Attach file up to 10 MiB" aria-label="Attach file" class="surface-card attach-btn">
+              <svg width="18" height="18" class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"></path></svg>
+            </button>
+            <input id="message" type="text" maxlength="4096" autocomplete="off" placeholder="Message Group chat" aria-label="Message" class="surface-card composer-input">
+            <button id="send" type="submit" class="btn-solid send-btn font-ca-mono" aria-label="Send message">
+              <span data-odometer>Send</span>
+              <svg width="16" height="16" class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="room-toast" class="room-toast ca-bezel" data-kind="info" role="status" aria-live="polite">
+    <div class="ca-bezel-inner toast-inner font-ca-mono">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="room-toast-text"></span>
+    </div>
+  </div>
+
+</body>
+</html>

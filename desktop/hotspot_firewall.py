@@ -15,7 +15,7 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
-from gui import FIELD, INK, DIM, ACCENT, SIDE, face
+from gui import FIELD, INK, DIM, ACCENT, SIDE, BG, LINE, face, mono
 from invite import NETWORKS, private_host
 from protocol import PORT
 
@@ -153,45 +153,120 @@ class Session:
 
 
 def controls(root, entry):
-    enabled = tk.BooleanVar(root,False)
+    enabled = tk.BooleanVar(root, False)
     try:
         if 'ENABLED=yes' not in Path('/etc/ufw/ufw.conf').read_text().splitlines():
             return enabled
     except OSError:
         return enabled
-    box = tk.Frame(root,bg=SIDE)
-    box.pack(fill='x',pady=(0,16))
-    tk.Label(box,text='Network access',bg=SIDE,fg=INK,font=face(14,True)).pack(anchor='w')
-    for title,value in [('Everyone on this Wi-Fi',True),('Keep existing firewall settings',False)]:
-        tk.Radiobutton(box,text=title,variable=enabled,value=value,bg=SIDE,fg=INK,
-            activebackground=SIDE,activeforeground=ACCENT,selectcolor=FIELD,bd=0,highlightthickness=0,
-            font=face(14),pady=4,cursor='hand2').pack(anchor='w')
-    detail=tk.Label(box,bg=SIDE,fg=DIM,font=face(12),justify='left',wraplength=355)
-    detail.pack(anchor='w',pady=(5,0))
-    old=tk.Frame(box,bg=SIDE)
+
+    top = root.winfo_toplevel()
+    panel_bg = root.cget('bg') if hasattr(root, 'cget') else BG
+    is_dark = panel_bg.lower() in ('#232323', '#191919', '#000000', '#1a1a1a')
+    hdr_fg = '#f1eee7' if is_dark else INK
+    dim_fg = '#9e9c96' if is_dark else DIM
+
+    box = tk.Frame(root, bg=panel_bg)
+    box.pack(fill='x', pady=(14, 14))
+
+    head = tk.Frame(box, bg=panel_bg)
+    head.pack(fill='x')
+    tk.Label(head, text='UFW FIREWALL POLICY', bg=panel_bg, fg=hdr_fg, font=mono(11, True)).pack(side='left')
+    preview = tk.Label(head, text='', bg=panel_bg, fg=dim_fg, font=mono(10))
+    preview.pack(side='right')
+
+    cards = tk.Frame(box, bg=panel_bg)
+    cards.pack(fill='x', pady=(8, 0))
+    cards.columnconfigure(0, weight=1)
+    cards.columnconfigure(1, weight=1)
+
+    options = {}
+    specs = [
+        (True, 0, 'EVERYONE ON WI-FI', 'Allow subnet to port 8890 for this session, remove on exit.'),
+        (False, 1, 'KEEP FIREWALL', 'Leave existing UFW rules untouched; manage port 8890 manually.'),
+    ]
+    for value, col, title, desc in specs:
+        card = tk.Frame(cards, padx=12, pady=10, highlightthickness=1, cursor='hand2')
+        card.grid(row=0, column=col, sticky='nsew', padx=(0 if col == 0 else 5, 5 if col == 0 else 0))
+        row_top = tk.Frame(card)
+        row_top.pack(fill='x')
+        lbl_title = tk.Label(row_top, text=title, font=mono(10, True), anchor='w', cursor='hand2')
+        lbl_title.pack(side='left')
+        dot = tk.Canvas(row_top, width=8, height=8, highlightthickness=0, bd=0, cursor='hand2')
+        dot.pack(side='right')
+        dot_id = dot.create_oval(1, 1, 7, 7, outline='')
+        lbl_desc = tk.Label(card, text=desc, font=face(11), justify='left', wraplength=180, anchor='w', cursor='hand2')
+        lbl_desc.pack(anchor='w', pady=(6, 0))
+        for w in (card, row_top, lbl_title, dot, lbl_desc):
+            w.bind('<Button-1>', lambda e, v=value: enabled.set(v))
+        options[value] = (card, row_top, lbl_title, dot, dot_id, lbl_desc)
+
+    detail = tk.Label(box, bg=panel_bg, fg=dim_fg, font=mono(10), justify='left', wraplength=410, anchor='w')
+    detail.pack(anchor='w', pady=(8, 0))
+    old = tk.Frame(box, bg=panel_bg)
     old.pack(fill='x')
+
+    def style_cards():
+        cur = enabled.get()
+        for value, (card, row_top, lbl_title, dot, dot_id, lbl_desc) in options.items():
+            selected = value == cur
+            if selected:
+                c_bg = SIDE
+                c_fg = '#f1eee7'
+                c_sub = '#b6b3ab'
+                c_brd = '#525252' if is_dark else SIDE
+                d_fill = ACCENT
+            else:
+                c_bg = '#2b2b2b' if is_dark else FIELD
+                c_fg = '#f1eee7' if is_dark else INK
+                c_sub = '#9e9c96' if is_dark else DIM
+                c_brd = '#3c3c3c' if is_dark else LINE
+                d_fill = '#6b6a65' if is_dark else '#c6c2b8'
+            card.configure(bg=c_bg, highlightbackground=c_brd)
+            row_top.configure(bg=c_bg)
+            lbl_title.configure(bg=c_bg, fg=c_fg)
+            dot.configure(bg=c_bg)
+            dot.itemconfigure(dot_id, fill=d_fill)
+            lbl_desc.configure(bg=c_bg, fg=c_sub)
+
     def refresh(*_):
-        scope=wifi_scope(entry.get().strip())
+        style_cards()
+        scope = wifi_scope(entry.get().strip())
         if enabled.get():
-            detail.config(text=(f'{scope[1]} · {scope[0]} · TCP {PORT}\n'
-                'One admin approval. Access ends when hosting stops.' if scope else
-                'Choose the laptop address on a private Wi-Fi network.'))
+            if scope:
+                preview.config(text=f'{scope[1]} -> :{PORT}/tcp')
+                detail.config(text=f'{scope[1]} · {scope[0]} · TCP {PORT} — one admin approval, removed when hosting stops.')
+            else:
+                preview.config(text='Select Wi-Fi IP')
+                detail.config(text='Choose the laptop address on a private Wi-Fi network.')
         else:
-            detail.config(text='No new rule. Existing restrictions still apply.')
-    entry.bind('<KeyRelease>',refresh)
-    enabled.trace_add('write',refresh)
+            preview.config(text='No rules changed')
+            detail.config(text='No new rule. Existing firewall restrictions still apply.')
+
+    entry.bind('<KeyRelease>', refresh, add='+')
+    enabled.trace_add('write', refresh)
+
     def render():
         refresh()
         try:
-            saved=saved_rules(RULES.read_text())
+            saved = saved_rules(RULES.read_text())
         except OSError:
-            saved=[]
+            saved = []
         for child in old.winfo_children():
             child.destroy()
         for rule in saved:
-            tk.Button(old,text=f'Remove saved phone rule · {rule[1]}',bg=FIELD,fg=INK,
-                highlightthickness=0,relief='flat',pady=6,font=face(12),cursor='hand2',
-                command=lambda r=rule:remove_old(root,r)).pack(fill='x',pady=(10,0))
-        root.hermes_refresh=root.after(3000,render)
+            tk.Button(
+                old,
+                text=f'Remove saved phone rule  ·  {rule[1]}',
+                bg='#2b2b2b' if is_dark else FIELD,
+                fg='#f1eee7' if is_dark else INK,
+                activebackground='#dedede' if not is_dark else '#3a3a3a',
+                activeforeground=INK if not is_dark else '#f1eee7',
+                highlightthickness=1, highlightbackground='#3c3c3c' if is_dark else LINE,
+                relief='flat', bd=0, pady=7, padx=10, anchor='w', font=mono(10), cursor='hand2',
+                command=lambda r=rule: remove_old(top, r),
+            ).pack(fill='x', pady=(8, 0))
+        top.hermes_refresh = top.after(3000, render)
+
     render()
     return enabled

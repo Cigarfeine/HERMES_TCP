@@ -15,6 +15,8 @@ MSG_TYPE_JOIN = b'\x03'
 MSG_TYPE_LEAVE = b'\x04'
 MSG_TYPE_ERROR = b'\x05'
 MSG_TYPE_COMMAND = b'\x06' # For commands like /users
+MSG_TYPE_PING = b'\x07'
+MSG_TYPE_PONG = b'\x08'
 
 # Header format: 4-byte unsigned integer (network byte order)
 HEADER_FORMAT = "!I"
@@ -40,6 +42,10 @@ def recvall(sock: socket.socket, n: int) -> bytes | None:
             if not packet:
                 return None # Connection closed
             data.extend(packet)
+        except TimeoutError:
+            if not data:
+                raise
+            return None
         except (ConnectionResetError, OSError) as e:
              print(f"[Network Error] Connection lost during recvall: {e}")
              return None

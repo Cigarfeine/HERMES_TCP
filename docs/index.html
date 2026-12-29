@@ -1,32 +1,760 @@
-<!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hermes · Local chat</title>
-<meta name="description" content="Chat and share files on the same Wi-Fi network with Hermes for browser, Android and Linux.">
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="icon.png"><link rel="stylesheet" href="ui.css"><script defer src="join.js"></script>
-</head><body class="home">
-<header><a class="brand" href="./"><img src="mark.png" alt=""><img src="type.png" alt="Hermes"></a><a href="https://github.com/Cigarfeine/HERMES_TCP">Source code ↗</a></header>
-<main class="landing">
-<section class="lead">
-<div class="eyebrow">LOCAL NETWORK CHAT</div>
-<h1>One hotspot.<br>One <span>conversation.</span></h1>
-<p>Chat and share files with people on the same Wi-Fi. A laptop hosts the room. Everyone else can join from a browser.</p>
-<form id="launch">
-<label for="host">Laptop IP address</label>
-<div class="pair"><input id="host" required placeholder="192.168.43.125" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="60"><button>Join in browser <b>→</b></button></div>
-<div role="alert" id="problem"></div>
-</form>
-<details><summary>Where do I find the address?</summary><p>Start Hermes on the laptop, sign in and choose <strong>Show QR</strong>. Enter the address under the code here. When offline, open the full <strong>http://</strong> link displayed there directly in your browser. Only join a trusted network. Messages are unencrypted.</p></details>
-</section>
-<section class="downloads" id="downloads">
-<h2>Get Hermes</h2>
-<div class="links">
-<a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes-linux-x86_64.tar.gz"><span>Host on Linux<small>64-bit x86 · Latest release</small></span><b>↓</b></a>
-<a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes.apk"><span>Join on Android<small>Android 7+ · Demo APK</small></span><b>↓</b></a>
-</div>
-<p>Using another desktop OS? <a href="https://github.com/Cigarfeine/HERMES_TCP#run-from-source">Run from Python source ↗</a></p>
-</section>
-</main>
-<footer>Hermes TCP <span>Use trusted Wi-Fi only · Unencrypted chat</span></footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hermes TCP | Local Wi-Fi Chat and File Sharing on Port 8890</title>
+  <meta name="description" content="Chat and share files on the same Wi-Fi network with Hermes for browser, Android and Linux on port 8890.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="landing.css">
+  <script defer src="join.js"></script>
+  <script defer src="landing.js"></script>
+</head>
+<body class="ca-root">
+  <div id="preloader" class="ca-preloader" role="status" aria-label="Loading Hermes TCP">
+    <canvas id="preloader-canvas" class="ca-preloader-canvas" aria-hidden="true"></canvas>
+    <div class="ca-preloader-mark-wrap" aria-hidden="true">
+      <svg width="36" height="24" viewBox="0 0 120 80" fill="none" shape-rendering="geometricPrecision" aria-hidden="true">
+        <polygon points="6,9 46,16 49,34 71,34 74,16 114,9 104,22 86,25 77,69 65,74 69,46 51,46 55,74 43,69 34,25 16,22" fill="#f1eee7"></polygon>
+      </svg>
+      <span class="ca-preloader-label"><span class="ca-preloader-dot"></span>HERMES · 8890</span>
+    </div>
+  </div>
+
+  <div id="spiral-tooltip" class="ca-tooltip" aria-hidden="true">Click &amp; hold</div>
+
+  <div id="surface-cursor-meta" class="ca-cursor-meta ca-bezel" aria-hidden="true">
+    <div class="ca-bezel-inner ca-cursor-meta-inner">
+      <div class="ca-cursor-row ca-cursor-row-head">
+        <span class="ca-cursor-label">Year</span>
+        <span class="ca-roll-clip ca-cursor-val-year tabular-nums">
+          <span id="meta-year-roll" class="ca-roll-inner"></span>
+        </span>
+      </div>
+      <div class="ca-cursor-row">
+        <span class="ca-cursor-label">Transport</span>
+        <div class="ca-cursor-val-wrap">
+          <span class="ca-roll-clip ca-roll-clip-full">
+            <span id="meta-transport-roll" class="ca-roll-inner"></span>
+          </span>
+        </div>
+      </div>
+      <div class="ca-cursor-row">
+        <span class="ca-cursor-label">File</span>
+        <div class="ca-cursor-val-wrap">
+          <span class="ca-roll-clip ca-roll-clip-full">
+            <span id="meta-file-roll" class="ca-roll-inner"></span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <header class="ca-header">
+    <nav class="ca-bezel ca-nav-shell" aria-label="Primary navigation">
+      <div id="nav-inner" class="ca-bezel-inner ca-nav-inner">
+        <div id="nav-pill-slider" class="ca-nav-pill-slider" aria-hidden="true"></div>
+        <a href="#top" class="ca-nav-brand" aria-label="Hermes TCP home">
+          <svg width="22" height="15" viewBox="0 0 120 80" fill="none" shape-rendering="geometricPrecision" aria-hidden="true"><polygon points="6,9 46,16 49,34 71,34 74,16 114,9 104,22 86,25 77,69 65,74 69,46 51,46 55,74 43,69 34,25 16,22" fill="#ffffff"></polygon></svg>
+        </a>
+        <a href="#how-it-works" class="ca-nav-link" data-section="how-it-works" aria-label="How it works"><span data-odometer>How it works</span></a>
+        <a href="#protocol" class="ca-nav-link" data-section="protocol" aria-label="Protocol"><span data-odometer>Protocol</span></a>
+        <a href="#the-repo" class="ca-nav-link" data-section="the-repo" aria-label="The repo"><span data-odometer>The repo</span></a>
+        <a href="#surfaces" class="ca-nav-link" data-section="surfaces" aria-label="Surfaces"><span data-odometer>Surfaces</span></a>
+        <a href="#downloads" class="ca-nav-link ca-nav-link-dot" data-section="downloads" aria-label="Downloads">
+          <span data-odometer>Downloads</span>
+          <span class="ca-sup-dot ca-sup-dot-nav" aria-hidden="true"></span>
+        </a>
+        <a href="#faq" class="ca-nav-link" data-section="faq" aria-label="FAQ"><span data-odometer>FAQ</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <div id="minimap-wrap" class="ca-chrome-item ca-minimap-wrap" aria-hidden="true">
+    <div id="minimap-click" class="ca-minimap-box">
+      <canvas id="minimap-white" width="96" height="54" class="ca-minimap-canvas"></canvas>
+      <canvas id="minimap-orange" width="96" height="54" class="ca-minimap-canvas ca-minimap-orange minimap-orange-mask"></canvas>
+      <div id="minimap-viewport" class="ca-minimap-viewport"></div>
+    </div>
+  </div>
+
+  <div id="learn-more-wrap" class="ca-chrome-item ca-learn-more-wrap">
+    <button id="learn-more-btn" type="button" class="ca-learn-more-btn" aria-haspopup="dialog" aria-controls="readme-wrap" aria-label="Learn more about Hermes TCP">
+      <span class="ca-learn-more-label"><span data-odometer>Learn more</span></span>
+      <span class="ca-learn-more-bridge" data-connector="horizontal" aria-hidden="true">
+        <span class="ca-connector-h">
+          <span class="ca-connector-h-left"></span>
+          <span class="ca-connector-h-mid"></span>
+          <span class="ca-connector-h-right"></span>
+        </span>
+      </span>
+      <span class="ca-learn-more-plus">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+        </svg>
+      </span>
+    </button>
+  </div>
+
+  <div id="quick-toast" class="ca-toast is-hidden" role="region" aria-label="Quick room join">
+    <div class="ca-toast-head">
+      <div>
+        <p class="ca-toast-title">On the same Wi-Fi?</p>
+        <p class="ca-toast-desc">Enter the host IPv4 shown on the Linux launcher to open the browser room on port 8890.</p>
+      </div>
+      <button id="toast-dismiss" type="button" class="ca-toast-dismiss" aria-label="Dismiss quick join prompt">X</button>
+    </div>
+    <form id="toast-join-form" class="ca-toast-form">
+      <label for="toast-ip" class="sr-only">Host IPv4 address</label>
+      <input id="toast-ip" type="text" required placeholder="192.168.43.125" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="60" class="ca-toast-input">
+      <button type="submit" class="ca-toast-submit odo-trigger" aria-label="Join room">
+        <span data-odometer>Join</span>
+      </button>
+    </form>
+    <p id="toast-feedback" role="alert" class="ca-toast-feedback"></p>
+  </div>
+
+  <div id="readme-backdrop" class="ca-drawer-backdrop"></div>
+  <div id="readme-wrap" class="ca-drawer-wrap" role="dialog" aria-modal="true" aria-labelledby="readme-title">
+    <div class="ca-drawer-toc-col">
+      <aside class="ca-drawer-toc">
+        <p class="ca-toc-label">Contents</p>
+        <div class="ca-toc-list">
+          <button type="button" data-toc="note-001" class="toc-btn is-first"><span>01 Architecture</span><span>01</span></button>
+          <button type="button" data-toc="note-002" class="toc-btn"><span>02 Wire Frame</span><span>02</span></button>
+          <button type="button" data-toc="note-003" class="toc-btn"><span>03 Trust Model</span><span>03</span></button>
+        </div>
+      </aside>
+      <div class="ca-drawer-bridge-wrap" data-connector="horizontal" aria-hidden="true">
+        <div class="ca-drawer-bridge-box">
+          <div class="ca-drawer-bridge-inner">
+            <div class="ca-connector-h-left"></div>
+            <div class="ca-connector-h-mid"></div>
+            <div class="ca-connector-h-right"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ca-drawer-panel">
+      <div class="ca-drawer-head">
+        <div>
+          <p class="ca-drawer-eyebrow">README.MD · LOCAL SPECIFICATION</p>
+          <h2 id="readme-title" class="ca-drawer-title">Hermes TCP Field Manual</h2>
+        </div>
+        <button id="readme-close" type="button" class="ca-drawer-close" aria-label="Close README drawer">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="readme-scroll" class="ca-drawer-scroll">
+        <section id="note-001" class="ca-note-sec ca-note-sec-first">
+          <p class="ca-note-kicker">01 / Architecture</p>
+          <h3 class="ca-note-h3">One Python socket serves Linux, browser, and Android.</h3>
+          <p class="ca-note-p">The host launcher binds a single TCP listener on port 8890 over your private RFC 1918 Wi-Fi interface. Browsers receive HTTP + WebSocket frames, while Linux and Android talk raw length-prefixed TCP directly over the same room state.</p>
+          <div class="ca-note-code">
+            <div>$ python3 desktop/hotspot.py</div>
+            <div class="ca-note-code-dim">listening on 192.168.43.125:8890 (wlan0)</div>
+            <div class="ca-note-code-dim">http room ready · max upload 10 MiB · cap 250 msgs</div>
+          </div>
+        </section>
+        <section id="note-002" class="ca-note-sec">
+          <p class="ca-note-kicker">02 / Wire Frame</p>
+          <h3 class="ca-note-h3">5-byte header. Four explicit opcodes.</h3>
+          <p class="ca-note-p">Every frame starts with a 4-byte unsigned big-endian length followed by a 1-byte opcode. Zero JSON envelopes for binary attachments and zero hidden retries.</p>
+          <div class="ca-note-table">
+            <div class="ca-note-table-row"><span>0x01</span><span class="ca-note-table-dim">Text message (target;body)</span></div>
+            <div class="ca-note-table-row"><span>0x02</span><span class="ca-note-table-dim">Binary attachment (max 10 MiB)</span></div>
+            <div class="ca-note-table-row"><span>0x03</span><span class="ca-note-table-dim">Join handshake and peer roster</span></div>
+            <div class="ca-note-table-row"><span>0x05</span><span class="ca-note-table-dim">Explicit size or protocol error</span></div>
+          </div>
+        </section>
+        <section id="note-003" class="ca-note-sec ca-note-sec-last">
+          <p class="ca-note-kicker">03 / Trust Model</p>
+          <h3 class="ca-note-h3">Trusted local Wi-Fi only. Zero cloud storage.</h3>
+          <p class="ca-note-p">Traffic is unencrypted TCP and WebSocket without user accounts. Messages remain inside an in-memory 250-message buffer per room and attachments share a 32 MiB transient RAM pool. Close the host terminal and everything vanishes.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section id="top" class="ca-hero-track">
+      <div class="ca-hero-sticky">
+        <div id="hero-arrive-layer" class="ca-hero-arrive" aria-hidden="true">
+          <div class="ca-arrive-grid">
+            <div class="ca-arrive-col">
+              <h2 class="ca-h2">Every cloud chat costs you privacy.<br>Every single time.</h2>
+              <p class="ca-arrive-sub">Account walls, remote relays, and expiring links before two devices on the same desk can exchange one file.</p>
+              <div class="ca-arrive-big">~0</div>
+              <div class="ca-arrive-chip">0 external relays</div>
+            </div>
+            <div class="ca-arrive-col">
+              <div class="ca-arrive-card">
+                <div class="ca-arrive-card-head"><span>Estimate</span><span>Port 8890</span></div>
+                <div class="ca-arrive-card-rows">
+                  <div class="ca-arrive-card-row"><span>Account signup</span><span class="ca-arrive-card-val">0 min</span></div>
+                  <div class="ca-arrive-card-row"><span>Cloud upload hops</span><span class="ca-arrive-card-val">0 hops</span></div>
+                  <div class="ca-arrive-card-row"><span>Max attachment</span><span class="ca-arrive-card-val">10 MiB</span></div>
+                </div>
+                <div class="ca-arrive-card-bar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="hero-left-copy" class="ca-hero-left">
+          <div></div>
+          <div class="ca-hero-body">
+            <p class="ca-hero-kicker">Local Wi-Fi chat for Linux &amp; Android.</p>
+            <h1 class="ca-hero-h1 ca-hero-title">Two devices.<br>One local wire.</h1>
+            <p class="ca-hero-desc">
+              Chat and share 10 MiB files over your own Wi-Fi hotspot on port 8890. One Python socket serves Linux, browser rooms, and Android with zero cloud servers or accounts.
+            </p>
+            <div class="ca-hero-ctas">
+              <a href="#how-it-works" class="ca-split-cta ca-split-dark odo-trigger" aria-label="Join Room">
+                <span class="ca-split-half ca-split-half-sm"><span data-odometer>Join</span></span>
+                <span class="ca-connector-v" data-connector="vertical" aria-hidden="true">
+                  <span class="ca-connector-v-top"></span>
+                  <span class="ca-connector-v-mid"></span>
+                  <span class="ca-connector-v-bot"></span>
+                </span>
+                <span class="ca-split-half ca-split-half-lg"><span data-odometer>Room</span><span class="ca-sup-dot ca-sup-dot-cta" aria-hidden="true"></span></span>
+              </a>
+              <a href="#downloads" class="ca-secondary-btn odo-trigger" aria-label="Downloads">
+                <span data-odometer>Downloads</span>
+              </a>
+            </div>
+          </div>
+          <div>
+            <button id="scroll-dive-btn" type="button" class="ca-dive-btn" aria-label="Scroll to dive in">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.15"></circle>
+                <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.15"></circle>
+                <circle cx="8" cy="8" r="1" fill="currentColor"></circle>
+              </svg>
+              <span>Scroll to dive in</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="hero-spiral-panel" class="ca-hero-spiral-panel">
+          <canvas id="hero-spiral-canvas" class="ca-hero-spiral-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="ca-hiw-section">
+      <div class="ca-container">
+        <div class="ca-hiw-grid">
+          <div class="ca-hiw-left" data-reveal>
+            <h2 class="ca-h2">Every cloud chat costs you privacy.<br>Every single time.</h2>
+            <p class="ca-hiw-sub">Account walls, remote relays, and expiring links before two devices on the same desk can exchange one file. Hermes TCP stays on your RFC 1918 subnet.</p>
+            <div class="ca-hiw-big">~0</div>
+            <div class="ca-chip-row">
+              <span class="ca-chip">0 external relays</span>
+              <span class="ca-chip">Port 8890</span>
+            </div>
+
+            <form id="launch" class="ca-join-form">
+              <label for="host" class="ca-join-label">Host IPv4 Address</label>
+              <div class="ca-join-pair">
+                <input id="host" type="text" required placeholder="192.168.43.125" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="60" class="ca-join-input">
+                <button type="submit" class="ca-join-submit odo-trigger" aria-label="Join in browser">
+                  <span data-odometer>Join</span>
+                </button>
+              </div>
+              <p id="problem" role="alert" class="ca-join-problem"></p>
+            </form>
+
+            <details class="ca-join-hint">
+              <summary>Where do I find the address?</summary>
+              <p>Start Hermes on the laptop, sign in and choose <strong>Show QR</strong>. Enter the address under the code here. When offline, open the full <strong>http://</strong> link displayed there directly in your browser. Only join a trusted network. Messages are unencrypted.</p>
+            </details>
+          </div>
+
+          <div class="ca-hiw-right" data-reveal>
+            <div id="estimate-receipt" class="ca-estimate-box">
+              <div id="estimate-content" class="ca-estimate-content">
+                <div class="ca-estimate-top">
+                  <span>Estimate</span>
+                  <span class="tabular-nums ca-estimate-muted">LAN · 8890</span>
+                </div>
+                <div class="ca-estimate-list">
+                  <div class="ca-estimate-row">
+                    <span class="ca-estimate-muted">Step 01 · Bind socket</span>
+                    <span class="tabular-nums">0.1 s</span>
+                  </div>
+                  <div class="ca-estimate-row">
+                    <span class="ca-estimate-muted">Step 02 · UFW subnet rule</span>
+                    <span class="tabular-nums">1 cmd</span>
+                  </div>
+                  <div class="ca-estimate-row">
+                    <span class="ca-estimate-muted">Step 03 · Scan join QR</span>
+                    <span class="tabular-nums">0 accounts</span>
+                  </div>
+                  <div class="ca-estimate-row">
+                    <span class="ca-estimate-muted">Step 04 · 0x01 text frame</span>
+                    <span class="tabular-nums">250 cap</span>
+                  </div>
+                  <div class="ca-estimate-row">
+                    <span class="ca-estimate-muted">Step 05 · 0x02 binary file</span>
+                    <span class="tabular-nums">10 MiB</span>
+                  </div>
+                </div>
+                <div class="ca-estimate-total">
+                  <span class="ca-estimate-muted">Cloud hops</span>
+                  <span class="ca-estimate-zero">0</span>
+                </div>
+              </div>
+              <div id="estimate-head" class="ca-estimate-head" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ca-steps-grid" data-reveal>
+          <div class="ca-step-item">
+            <p class="ca-step-num">01</p>
+            <p class="ca-step-title">Start host</p>
+            <p class="ca-step-desc">Run hotspot.py on Linux to bind your RFC 1918 Wi-Fi interface.</p>
+          </div>
+          <div class="ca-step-item">
+            <p class="ca-step-num">02</p>
+            <p class="ca-step-title">Scope firewall</p>
+            <p class="ca-step-desc">Allow port 8890 only for the active Wi-Fi subnet and clean legacy rules.</p>
+          </div>
+          <div class="ca-step-item">
+            <p class="ca-step-num">03</p>
+            <p class="ca-step-title">Join room</p>
+            <p class="ca-step-desc">Open the URL in any browser or scan the QR from Android.</p>
+          </div>
+          <div class="ca-step-item">
+            <p class="ca-step-num">04</p>
+            <p class="ca-step-title">Send messages</p>
+            <p class="ca-step-desc">0x01 frames deliver room or direct chat inside a 250-message RAM ring.</p>
+          </div>
+          <div class="ca-step-item">
+            <p class="ca-step-num">05</p>
+            <p class="ca-step-title">Share files</p>
+            <p class="ca-step-desc">0x02 binary frames transfer up to 10 MiB per attachment with 0x05 guardrails.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ca-seam ca-seam-191919"><canvas data-seam="paper-to-dark" data-dark="#191919"></canvas></div>
+
+    <section id="protocol" class="ca-protocol-section">
+      <div class="ca-protocol-stage">
+        <canvas id="protocol-glyph-canvas" class="ca-protocol-canvas"></canvas>
+        <div class="ca-protocol-copy" data-reveal>
+          <p class="ca-dark-kicker">Protocol field · click to ripple</p>
+          <h2 class="ca-h2 ca-dark-h2">Every decision<br>already made.<br>So you can skip to<br>the actual work.</h2>
+          <p class="ca-dark-sub">
+            A calm 5-byte frame header, strict memory bounds, and zero external dependencies. Click anywhere in the field to send a scramble wave across the socket mesh.
+          </p>
+
+          <div class="ca-spec-list">
+            <div class="ca-spec-row"><span class="ca-spec-key">001 / FRAME_HEADER</span><span class="ca-spec-val">4B BE length + 1B opcode</span></div>
+            <div class="ca-spec-row"><span class="ca-spec-key">002 / OPCODES</span><span class="ca-spec-val">0x01 text · 0x02 file · 0x03 roster · 0x05 err</span></div>
+            <div class="ca-spec-row"><span class="ca-spec-key">003 / FILE_CEILING</span><span class="ca-spec-val">10 MiB max · 32 MiB shared pool</span></div>
+            <div class="ca-spec-row"><span class="ca-spec-key">004 / MESSAGE_RING</span><span class="ca-spec-val">250 messages per room in RAM</span></div>
+            <div class="ca-spec-row"><span class="ca-spec-key">005 / FIREWALL_SCOPE</span><span class="ca-spec-val">UFW allow active subnet only</span></div>
+            <div class="ca-spec-row"><span class="ca-spec-key">006 / DUAL_TRANSPORT</span><span class="ca-spec-val">Raw TCP + HTTP/WS on port 8890</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ca-seam ca-seam-191919"><canvas data-seam="dark-to-paper" data-dark="#191919"></canvas></div>
+
+    <section id="the-repo" class="ca-repo-section">
+      <div class="ca-container-wide">
+        <div id="repo-scale-wrap" class="ca-repo-scale">
+          <div class="ca-bezel">
+            <div class="ca-bezel-inner ca-ide-inner">
+              <div class="ca-ide-topbar">
+                <div class="ca-ide-tabs">
+                  <button type="button" data-repo-tab="desktop" class="repo-tab is-active">LINUX + WEB</button>
+                  <button type="button" data-repo-tab="mobile" class="repo-tab">ANDROID</button>
+                </div>
+                <span class="ca-ide-title">THIS IS THE ACTUAL REPO.</span>
+                <div class="ca-ide-actions">
+                  <button id="repo-term-toggle" type="button" class="ca-ide-btn">Ctrl J</button>
+                  <button id="repo-search-toggle" type="button" class="ca-ide-btn">Ctrl K</button>
+                </div>
+              </div>
+
+              <div class="ca-ide-grid">
+                <div class="ca-ide-sidebar">
+                  <div id="repo-file-tree" class="ca-repo-tree"></div>
+                </div>
+
+                <div class="ca-ide-main">
+                  <div class="ca-ide-filebar">
+                    <span id="repo-active-file" class="ca-ide-active-file">README.MD</span>
+                    <span id="repo-file-meta" class="ca-ide-file-meta">markdown · LF</span>
+                  </div>
+
+                  <div class="ca-ide-editor-wrap">
+                    <div id="repo-code-lines" class="ca-repo-code"></div>
+                    <div id="repo-minimap" class="ca-code-minimap" aria-label="Draggable code minimap">
+                      <div id="repo-minimap-bars" class="ca-code-minimap-bars"></div>
+                      <div id="repo-minimap-lens" class="ca-code-minimap-lens"></div>
+                    </div>
+                  </div>
+
+                  <div id="repo-terminal" class="ca-term-drawer is-open">
+                    <div>
+                      <div class="ca-term-body">
+                        <div class="ca-term-head">
+                          <span>TERMINAL</span>
+                          <span>type help, git, tree, plop, ufw status, start-host</span>
+                        </div>
+                        <div id="term-output" class="ca-term-output">
+                          <div class="ca-term-line">~/hermes-tcp &gt; try: git, ls, tree, cat desktop/hotspot.py, plop, start-host, ufw status</div>
+                        </div>
+                        <form id="term-form" class="ca-term-form">
+                          <span class="ca-term-prompt">&gt;</span>
+                          <label for="term-input" class="sr-only">Terminal command</label>
+                          <input id="term-input" type="text" autocomplete="off" placeholder="enter command..." class="ca-term-input">
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ca-ide-footer">
+                <span>MAIN · PORT 8890</span>
+                <span>261 COMMITS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="repo-search-modal" class="ca-search-modal" role="dialog" aria-modal="true" aria-label="Search repository files">
+      <div class="ca-bezel ca-search-bezel">
+        <div class="ca-bezel-inner ca-search-inner">
+          <div class="ca-search-head">
+            <label for="repo-search-input" class="sr-only">Fuzzy search files</label>
+            <input id="repo-search-input" type="text" placeholder="Search files (e.g. hotspot, firewall, dart)..." class="ca-search-input">
+          </div>
+          <div id="repo-search-results" class="ca-search-results"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ca-seam ca-seam-232323"><canvas data-seam="paper-to-dark" data-dark="#232323"></canvas></div>
+
+    <section id="surfaces" class="ca-surfaces-section">
+      <div id="surfaces-manifesto" class="ca-section-manifesto" aria-hidden="true"></div>
+      <div class="ca-surfaces-inner">
+        <div class="ca-surfaces-intro" data-reveal>
+          <h2 class="ca-h2 ca-dark-h2">Four surfaces. One shared socket.</h2>
+          <p class="ca-dark-sub">
+            Linux host launcher, desktop chat, browser room, and Android client speaking identical binary frames on port 8890. Hover any card to dissolve the ASCII veil.
+          </p>
+        </div>
+
+        <div class="ca-surfaces-grid">
+          <article class="ca-surface-card" tabindex="0" data-surface="launcher" data-year="2026" data-transport="RAW TCP + UFW SUBNET SCOPED" data-file="desktop/hotspot.py" data-reveal>
+            <div class="ca-surface-frame">
+              <div class="ca-surface-art ca-art-pad">
+                <div class="ca-art-top">
+                  <span>Host Launcher</span>
+                  <span>192.168.43.125:8890</span>
+                </div>
+                <div class="ca-art-launcher-grid">
+                  <div class="ca-art-col-7">
+                    <p class="ca-art-heading">Start local host.</p>
+                    <div class="ca-art-input-mock"><span>192.168.43.125</span><span class="ca-art-muted">wlan0</span></div>
+                    <div class="ca-art-btn-row">
+                      <span class="ca-art-btn-dark">Start server</span>
+                      <span class="ca-art-btn-ghost">UFW</span>
+                    </div>
+                  </div>
+                  <div class="ca-art-col-5 ca-art-port-box">
+                    <span class="ca-art-port-dim">PORT</span>
+                    <span class="ca-art-port-num">8890</span>
+                    <span class="ca-art-port-sub">192.168.43.0/24</span>
+                  </div>
+                </div>
+                <div class="ca-art-foot"><span>Legacy 192.168.43.1 cleanup</span><span>Python 3</span></div>
+              </div>
+              <canvas data-ascii-card="launcher" width="480" height="270" class="ca-ascii-overlay"></canvas>
+            </div>
+            <p class="ca-surface-caption">Host launcher</p>
+          </article>
+
+          <article class="ca-surface-card" tabindex="0" data-surface="desktop" data-year="2026" data-transport="0X01 TEXT / 0X02 BINARY FRAME" data-file="desktop/gui.py" data-reveal>
+            <div class="ca-surface-frame">
+              <div class="ca-surface-art ca-art-desktop">
+                <div class="ca-art-desktop-side">
+                  <div class="ca-art-peer-list">
+                    <div class="ca-art-peer-active">Group chat</div>
+                    <div class="ca-art-peer">nina.k</div>
+                    <div class="ca-art-peer">rohan.m</div>
+                    <div class="ca-art-peer-dim">sara.p</div>
+                  </div>
+                  <span class="ca-art-port-sub">4 online</span>
+                </div>
+                <div class="ca-art-desktop-main">
+                  <div class="ca-art-top"><span>Group chat</span><span>Show QR</span></div>
+                  <div class="ca-art-msg-stack">
+                    <div class="ca-art-msg-in">nina.k: subnet_trace.pcap (2.4 MiB)</div>
+                    <div class="ca-art-msg-out">arshad: verified 0x02 frame</div>
+                  </div>
+                  <div class="ca-art-composer-mock">
+                    <span>Write message...</span><span class="ca-art-composer-send">Send</span>
+                  </div>
+                </div>
+              </div>
+              <canvas data-ascii-card="desktop" width="480" height="270" class="ca-ascii-overlay"></canvas>
+            </div>
+            <p class="ca-surface-caption">Desktop chat</p>
+          </article>
+
+          <article class="ca-surface-card" tabindex="0" data-surface="web" data-year="2026" data-transport="HTTP + WEBSOCKET ZERO INSTALL" data-file="docs/room.html · docs/chat.js" data-reveal>
+            <div class="ca-surface-frame">
+              <div class="ca-surface-art ca-art-pad">
+                <div class="ca-art-top">
+                  <span>http://192.168.43.125:8890/</span>
+                  <span>WebSocket</span>
+                </div>
+                <div class="ca-art-launcher-grid">
+                  <div class="ca-art-col-7">
+                    <p class="ca-art-heading-lg">Browser room</p>
+                    <p class="ca-art-mobile-desc">Zero install. Click-to-download attachments directly in the tab.</p>
+                    <div class="ca-art-file-pill"><span>lab_report_v3.pdf</span><span class="ca-art-file-size">842 KiB</span></div>
+                  </div>
+                  <div class="ca-art-col-5 ca-art-ram-box">
+                    <div class="ca-art-ram-head"><span>RAM buffer</span><span>6%</span></div>
+                    <div>14 / 250 msgs</div>
+                    <div class="ca-art-ram-bar"><div class="ca-art-ram-fill"></div></div>
+                  </div>
+                </div>
+                <div class="ca-art-foot"><span>docs/room.html · docs/chat.js</span></div>
+              </div>
+              <canvas data-ascii-card="web" width="480" height="270" class="ca-ascii-overlay"></canvas>
+            </div>
+            <p class="ca-surface-caption">Browser room</p>
+          </article>
+
+          <article class="ca-surface-card" tabindex="0" data-surface="mobile" data-year="2026" data-transport="RAW TCP ANDROID 7+ QR JOIN" data-file="mobile/lib/main.dart" data-reveal>
+            <div class="ca-surface-frame">
+              <div class="ca-surface-art ca-art-mobile">
+                <div class="ca-art-phone">
+                  <div class="ca-art-phone-top"><span>8890</span><span class="ca-art-phone-dot"></span></div>
+                  <div class="ca-art-phone-msgs">
+                    <div class="ca-art-phone-b1"></div>
+                    <div class="ca-art-phone-b2"></div>
+                  </div>
+                  <div class="ca-art-phone-btn">Scan QR</div>
+                </div>
+                <div class="ca-art-mobile-copy">
+                  <p class="ca-art-heading-lg">Android 7+</p>
+                  <p class="ca-art-mobile-desc">Scan laptop QR, slide peer drawer, tap to save files to Downloads.</p>
+                  <div class="ca-art-theme-chips">
+                    <span class="ca-art-theme-dark">Paper</span>
+                    <span class="ca-art-theme-light">AMOLED</span>
+                  </div>
+                </div>
+              </div>
+              <canvas data-ascii-card="mobile" width="480" height="270" class="ca-ascii-overlay"></canvas>
+            </div>
+            <p class="ca-surface-caption">Android client</p>
+          </article>
+        </div>
+
+        <div class="ca-notes-wrap" data-reveal>
+          <div class="ca-notes-head">
+            <p class="ca-notes-label">Field notes</p>
+            <div class="ca-notes-controls">
+              <button id="note-prev" type="button" class="ca-notes-btn">Prev</button>
+              <span id="note-counter" class="tabular-nums ca-notes-counter">01 / 03</span>
+              <button id="note-next" type="button" class="ca-notes-btn">Next</button>
+            </div>
+          </div>
+
+          <div class="ca-notes-card">
+            <div class="ca-notes-author-wrap">
+              <canvas id="note-avatar-canvas" width="68" height="68" class="ca-notes-avatar"></canvas>
+              <div>
+                <p id="note-author" class="ca-notes-author">nina.k</p>
+                <p id="note-role" class="ca-notes-role">Lab Network Session</p>
+              </div>
+            </div>
+            <div class="ca-notes-quote-wrap">
+              <p class="ca-notes-quote">
+                <span id="note-quote"></span><span class="ca-cursor-blink" aria-hidden="true"></span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ca-seam ca-seam-232323"><canvas data-seam="dark-to-paper" data-dark="#232323"></canvas></div>
+
+    <section id="downloads" class="ca-downloads-section">
+      <div class="ca-container-narrow">
+        <div class="ca-downloads-head" data-reveal>
+          <h2 class="ca-h2">Three targets.<br>One wire protocol.<br>Zero subscriptions.</h2>
+          <p class="ca-downloads-meta">Local LAN only · Port 8890</p>
+        </div>
+
+        <div class="ticket-notches" data-reveal>
+          <div class="ca-ticket-grid">
+            <div class="ca-ticket-left">
+              <div>
+                <p id="edition-eyebrow" class="ca-ticket-eyebrow">Linux desktop host · Port</p>
+                <div class="ca-metric-container">
+                  <div id="ticket-odometer" class="ca-metric-digits tabular-nums" aria-live="polite"></div>
+                </div>
+                <p id="edition-unit" class="ca-ticket-unit">Single TCP + WebSocket listener</p>
+              </div>
+
+              <div id="source-cmd-box" class="ca-source-cmd">
+                <code>python3 desktop/hotspot.py</code>
+                <button id="copy-cmd-btn" type="button" class="ca-copy-btn">Copy</button>
+              </div>
+            </div>
+
+            <div class="ca-ticket-right">
+              <div id="edition-features" class="ca-feature-slide"></div>
+
+              <div class="ca-ticket-actions">
+                <div id="edition-switch" class="ca-edition-switch" role="tablist" aria-label="Select Hermes target">
+                  <div id="edition-slider" class="ca-edition-slider" aria-hidden="true"></div>
+                  <button type="button" data-edition="linux" role="tab" aria-selected="true" class="edition-tab is-active">Linux</button>
+                  <button type="button" data-edition="android" role="tab" aria-selected="false" class="edition-tab">Android</button>
+                  <button type="button" data-edition="source" role="tab" aria-selected="false" class="edition-tab">Source</button>
+                </div>
+
+                <a id="edition-cta" href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes-linux-x86_64.tar.gz" class="ca-split-cta ca-split-light odo-trigger" aria-label="Download Hermes for Linux">
+                  <span class="ca-split-half ca-split-half-sm"><span data-odometer>Get</span></span>
+                  <span class="ca-connector-v" data-connector="vertical" aria-hidden="true">
+                    <span class="ca-connector-v-top"></span>
+                    <span class="ca-connector-v-mid"></span>
+                    <span class="ca-connector-v-bot"></span>
+                  </span>
+                  <span class="ca-split-half ca-split-half-lg"><span data-odometer>Hermes</span><span class="ca-sup-dot ca-sup-dot-cta" aria-hidden="true"></span></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ca-edition-foot-row">
+          <p id="edition-foot">Ready: python3 desktop/hotspot.py</p>
+          <div class="ca-direct-links">
+            <a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes-linux-x86_64.tar.gz">Linux tar.gz</a>
+            <a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes.apk">Android APK</a>
+            <a href="https://github.com/Cigarfeine/HERMES_TCP">GitHub source</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ca-seam ca-seam-232323"><canvas data-seam="paper-to-dark" data-dark="#232323"></canvas></div>
+
+    <section id="faq" class="ca-faq-section">
+      <div id="faq-manifesto" class="ca-section-manifesto" aria-hidden="true"></div>
+      <div class="ca-faq-inner">
+        <div class="ca-faq-grid">
+          <div class="ca-faq-sticky" data-reveal>
+            <h2 class="ca-h2 ca-dark-h2">Before you connect</h2>
+            <p class="ca-dark-sub">
+              Straight answers on subnet firewall rules, attachment limits, RAM buffers, and why Hermes stays off the public internet.
+            </p>
+            <div class="ca-faq-cta">
+              <a href="#how-it-works" class="ca-split-cta ca-split-light odo-trigger" aria-label="Join Room">
+                <span class="ca-split-half ca-split-half-sm"><span data-odometer>Join</span></span>
+                <span class="ca-connector-v" data-connector="vertical" aria-hidden="true">
+                  <span class="ca-connector-v-top"></span>
+                  <span class="ca-connector-v-mid"></span>
+                  <span class="ca-connector-v-bot"></span>
+                </span>
+                <span class="ca-split-half ca-split-half-lg"><span data-odometer>Room</span><span class="ca-sup-dot ca-sup-dot-cta" aria-hidden="true"></span></span>
+              </a>
+            </div>
+          </div>
+
+          <div id="faq-list" class="ca-faq-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="footer-resurface" class="ca-footer-resurface">
+    <canvas id="footer-resurface-canvas"></canvas>
+  </section>
+
+  <footer id="site-footer" class="ca-footer">
+    <div class="ca-footer-inner">
+      <div class="ca-footer-grid">
+        <div class="ca-footer-col-main">
+          <div class="ca-footer-brand">
+            <div class="ca-footer-mark">
+              <svg width="30" height="20" viewBox="0 0 120 80" fill="none" shape-rendering="geometricPrecision" aria-hidden="true"><polygon points="6,9 46,16 49,34 71,34 74,16 114,9 104,22 86,25 77,69 65,74 69,46 51,46 55,74 43,69 34,25 16,22" fill="#f1eee7"></polygon></svg>
+            </div>
+            <p class="ca-footer-wordmark">
+              <span>HERMES</span>
+              <span>TCP 8890</span>
+            </p>
+          </div>
+          <p class="ca-footer-desc">
+            Direct Wi-Fi chat and 10 MiB binary file transfer across Linux, browser rooms, and Android.
+          </p>
+          <p class="ca-footer-meta">RFC 1918 LAN · ZERO CLOUD · 250-MSG RAM</p>
+        </div>
+
+        <div class="ca-footer-col-right">
+          <div class="ca-footer-nav-grid">
+            <div>
+              <p class="ca-footer-col-title">Releases</p>
+              <ul class="ca-footer-links">
+                <li><a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes-linux-x86_64.tar.gz" class="odo-trigger" aria-label="Linux x86_64"><span data-odometer>Linux x86_64</span></a></li>
+                <li><a href="https://github.com/Cigarfeine/HERMES_TCP/releases/latest/download/Hermes.apk" class="odo-trigger" aria-label="Android APK"><span data-odometer>Android APK</span></a></li>
+                <li><a href="https://github.com/Cigarfeine/HERMES_TCP" class="odo-trigger" aria-label="GitHub Repo"><span data-odometer>GitHub Repo</span></a></li>
+              </ul>
+            </div>
+
+            <div>
+              <p class="ca-footer-col-title">Navigate</p>
+              <ul class="ca-footer-links">
+                <li><a href="#how-it-works" class="odo-trigger" aria-label="How it works"><span data-odometer>How it works</span></a></li>
+                <li><a href="#protocol" class="odo-trigger" aria-label="Protocol"><span data-odometer>Protocol</span></a></li>
+                <li><a href="#the-repo" class="odo-trigger" aria-label="The Repo"><span data-odometer>The Repo</span></a></li>
+                <li><a href="#surfaces" class="odo-trigger" aria-label="Surfaces"><span data-odometer>Surfaces</span></a></li>
+                <li><a href="#faq" class="odo-trigger" aria-label="FAQ"><span data-odometer>FAQ</span></a></li>
+              </ul>
+            </div>
+
+            <div>
+              <p class="ca-footer-col-title">Wire Spec</p>
+              <ul class="ca-footer-spec">
+                <li>Port 8890</li>
+                <li>0x01 / 0x02</li>
+                <li>10 MiB max</li>
+                <li>RAM only</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ca-footer-bottom">
+        <span>2026 HERMES TCP</span>
+        <span>UNENCRYPTED PRIVATE LAN · 192.168.0.0/16</span>
+        <a href="#top" class="ca-footer-top-link odo-trigger" aria-label="Back to top"><span data-odometer>Back to top</span></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

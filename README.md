@@ -7,11 +7,11 @@ Hermes is a local chat and file-sharing project for a computer networking course
 ## Start a room
 
 1. On Linux x86-64, extract the desktop archive from Releases. Keep the folder together and run the **Hermes** executable. If your distribution is incompatible, use the Python instructions below.
-2. Join the hotspot, select the laptop's Wi-Fi address and click **Start server**. Choose a display name. The **Show QR** window includes the address and browser link.
+2. Join the hotspot, select the laptop's Wi-Fi address and click **Start server**. In the updated Linux launcher you can select **Everyone on this Wi-Fi** on a trusted hotspot and authorize temporary access once per session. Choose a display name. The **Show QR** window includes the address and browser link.
 3. On another device on the same network, open the displayed link directly, for example `http://192.168.43.125:8890/`. Alternatively, visit the public page and enter the laptop address. The public page navigates to the local server. Android users can install the demo APK, choose a name and scan the QR in Hermes.
 4. Send a group message, select a user for a private conversation or attach a file up to 10 MiB. Closing the host stops the room.
 
-The public site requires internet to load. Offline users should open the local link directly in a browser. The laptop must be reachable over TCP port 8890. If the host firewall allows only the hotspot phone, other devices need their own permission. Use a trusted network. Traffic is unencrypted and display names are unauthenticated. Anyone with network access to the port can join. There is no persistent history.
+The public site requires internet to load. Offline users should open the local link directly in a browser. The laptop must be reachable over TCP port 8890. The temporary Wi-Fi rule covers the connected subnet and is removed on stop. Older phone-only firewall rules can be removed separately. Use a trusted network. Traffic is unencrypted and display names are unauthenticated. Anyone with network access to the port can join. There is no persistent history.
 
 ## Run from source
 
